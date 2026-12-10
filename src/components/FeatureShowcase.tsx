@@ -38,11 +38,19 @@ const FeatureShowcase = () => (
           <img
             src={officeImg}
             alt="Happy professionals reviewing blueprints"
-            className="rounded-3xl shadow-2xl w-full"
+            width={1920}
+            height={1088}
+            loading="lazy"
+            decoding="async"
+            className="rounded-3xl shadow-2xl w-full h-auto"
           />
           <img
             src={showcaseImg}
             alt="AI blueprint analysis"
+            width={192}
+            height={128}
+            loading="lazy"
+            decoding="async"
             className="absolute -bottom-8 -left-8 w-48 h-32 object-cover rounded-2xl shadow-xl border-4 border-background hidden md:block"
           />
         </motion.div>

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import contractorImg from "@/assets/images/Constructioncostestimatingsoftware.jpg";
+import contractorImg from "@/assets/images/Constructioncostestimatingsoftware.webp";
 
 const IncreasePrecision = () => (
   <section id="about" className="section-light py-24">
@@ -45,7 +45,11 @@ const IncreasePrecision = () => (
             <img
               src={contractorImg}
               alt="Construction cost estimating software"
-              className="rounded-3xl shadow-2xl w-full"
+              width={1280}
+              height={854}
+              loading="lazy"
+              decoding="async"
+              className="rounded-3xl shadow-2xl w-full h-auto"
             />
             {/* Floating stats */}
             <div className="absolute -bottom-6 left-2 sm:-left-6 bg-background rounded-2xl shadow-xl p-5 border border-border">

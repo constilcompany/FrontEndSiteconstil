@@ -48,7 +48,11 @@ const AboutSection = () => (
             <img
               src={contractorImg}
               alt="Happy construction professional with tablet"
-              className="rounded-3xl shadow-2xl w-full"
+              width={1024}
+              height={1024}
+              loading="lazy"
+              decoding="async"
+              className="rounded-3xl shadow-2xl w-full h-auto"
             />
             {/* Floating stats */}
             <div className="absolute -bottom-6 left-2 sm:-left-6 bg-background rounded-2xl shadow-xl p-5 border border-border">

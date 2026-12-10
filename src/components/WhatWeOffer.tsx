@@ -61,7 +61,11 @@ const WhatWeOffer = () => (
           <img
             src={teamImg}
             alt="Happy team of construction professionals"
-            className="rounded-3xl shadow-2xl w-full"
+            width={1920}
+            height={1088}
+            loading="lazy"
+            decoding="async"
+            className="rounded-3xl shadow-2xl w-full h-auto"
           />
         </motion.div>
       </div>

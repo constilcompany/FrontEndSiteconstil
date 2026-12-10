@@ -1,28 +1,28 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesCards from "@/components/FeaturesCards";
-import AboutSection from "@/components/AboutSection";
-import BlueprintIntelligence from "@/components/BlueprintIntelligence";
-import FeatureShowcase from "@/components/FeatureShowcase";
-import WhatWeOffer from "@/components/WhatWeOffer";
-import WhyChooseUs from "@/components/WhyChooseUs";
-import OurProcess from "@/components/OurProcess";
-import PricingSection from "@/components/PricingSection";
-import ContactForm from "@/components/ContactForm";
-import FAQSection from "@/components/FAQSection";
-import Footer from "@/components/Footer";
-// import ConstilChatBot from "@/components/ConstilChatBot";
-// import Chat from "@/components/Chat";
-import TryIt from "@/components/TryIt";
-import IncreasePrecision from "@/components/IncreasePrecision";
-import Testimonials from "@/components/Testimonials";
-// import banner1 from "@/assets/images/banner1.jpg";
-// import banner3 from "@/assets/images/banner3.jpg";
 import { faqs, testimonialsData, tryItContent } from "@/lib/dummydata/homeContent";
 import { breadcrumbSchema, faqSchema, organizationSchema } from "@/lib/schema/homeSchema";
+
+// Dynamically import below-the-fold sections so the initial mobile JS payload is minimal
+const AboutSection = lazy(() => import("@/components/AboutSection"));
+const BlueprintIntelligence = lazy(() => import("@/components/BlueprintIntelligence"));
+const FeatureShowcase = lazy(() => import("@/components/FeatureShowcase"));
+const TryIt = lazy(() => import("@/components/TryIt"));
+const WhatWeOffer = lazy(() => import("@/components/WhatWeOffer"));
+const WhyChooseUs = lazy(() => import("@/components/WhyChooseUs"));
+const OurProcess = lazy(() => import("@/components/OurProcess"));
+const IncreasePrecision = lazy(() => import("@/components/IncreasePrecision"));
+const PricingSection = lazy(() => import("@/components/PricingSection"));
+const Testimonials = lazy(() => import("@/components/Testimonials"));
+const ContactForm = lazy(() => import("@/components/ContactForm"));
+const FAQSection = lazy(() => import("@/components/FAQSection"));
+const Footer = lazy(() => import("@/components/Footer"));
+
+const SectionFallback = () => <div className="min-h-[320px]" aria-hidden="true" />;
 
 const Index = () => {
   const { hash } = useLocation();
@@ -58,24 +58,25 @@ const Index = () => {
       </Helmet>
 
       <Navbar />
-      {/* <ConstilChatBot /> */}
       <HeroSection />
       <FeaturesCards />
-      <AboutSection />
-      <BlueprintIntelligence />
-      <FeatureShowcase />
-      <TryIt tryItContent={tryItContent} />
-      <WhatWeOffer />
-      <WhyChooseUs />
-      <OurProcess />
-      <IncreasePrecision />
-      <PricingSection />
-      <Testimonials {...testimonialsData} />
-      <TryIt tryItContent={tryItContent} />
-      <ContactForm />
-      <FAQSection faqs={faqs} />
-      {/* <Chat /> */}
-      <Footer />
+
+      <Suspense fallback={<SectionFallback />}>
+        <AboutSection />
+        <BlueprintIntelligence />
+        <FeatureShowcase />
+        <TryIt tryItContent={tryItContent} />
+        <WhatWeOffer />
+        <WhyChooseUs />
+        <OurProcess />
+        <IncreasePrecision />
+        <PricingSection />
+        <Testimonials {...testimonialsData} />
+        <TryIt tryItContent={tryItContent} />
+        <ContactForm />
+        <FAQSection faqs={faqs} />
+        <Footer />
+      </Suspense>
     </main>
   );
 };

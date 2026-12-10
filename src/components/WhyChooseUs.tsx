@@ -50,6 +50,10 @@ const WhyChooseUs = () => (
           <img
             src={workerImg}
             alt="Happy construction worker"
+            width={1024}
+            height={1024}
+            loading="lazy"
+            decoding="async"
             className="rounded-3xl shadow-2xl w-full max-h-[400px] object-cover border-4 border-primary-foreground/10"
           />
         </motion.div>

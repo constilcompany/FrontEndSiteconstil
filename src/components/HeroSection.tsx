@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import heroPoster from "@/assets/hero-construction.jpg";
+import { useState, useEffect } from "react";
+import heroPoster from "@/assets/hero-construction.webp";
 import {
   Dialog,
   DialogContent,
@@ -10,54 +9,80 @@ import {
 const HeroSection = () => {
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoReady, setDemoReady] = useState(false);
+  const [enableVideo, setEnableVideo] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
 
-  return (
-    <section id="home" className="relative min-h-screen flex items-center overflow-hidden pb-5">
-      {/* Video background */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        poster={heroPoster}
-        className="absolute inset-0 w-full h-full object-cover"
-        onError={(e) => {
-          const el = e.currentTarget;
-          el.style.display = "none";
-          setVideoFailed(true);
-        }}
-      >
-        <source src="/videos/herovideodiverse.mp4" type="video/mp4" />
-        {/* Fallback poster image if video fails to load */}
-      </video>
+  // Defer loading the heavy background video until after initial paint / window load
+  // so it never competes with mobile LCP or TBT.
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
 
-      {/* Fallback background image (only shown if video cannot load) */}
-      {videoFailed && (
-        <div
-          className="absolute inset-0 w-full h-full object-cover bg-cover bg-center"
-          style={{ backgroundImage: `url(${heroPoster})` }}
-          aria-hidden="true"
-        />
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const activate = () => {
+      timer = setTimeout(() => setEnableVideo(true), 1200);
+    };
+
+    if (document.readyState === "complete") {
+      activate();
+    } else {
+      window.addEventListener("load", activate, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener("load", activate);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
+  return (
+    <section id="home" className="relative min-h-screen flex items-center overflow-hidden pb-5 bg-slate-950">
+      {/* Primary LCP hero poster image: immediate paint with high fetch priority & explicit dimensions */}
+      <img
+        src={heroPoster}
+        alt=""
+        aria-hidden="true"
+        width={1920}
+        height={1088}
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+
+      {/* Deferred background video: fades in smoothly once buffered after page load */}
+      {enableVideo && !videoFailed && (
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="none"
+          poster={heroPoster}
+          onCanPlay={() => setVideoReady(true)}
+          onError={() => setVideoFailed(true)}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+            videoReady ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <source src="/videos/herovideodiverse.mp4" type="video/mp4" />
+        </video>
       )}
 
       {/* Dark overlay */}
       <div className="absolute inset-0 bg-gradient-to-r from-foreground/80 via-foreground/60 to-foreground/40" />
 
       {/* Futuristic grid */}
-      <div className="absolute inset-0 opacity-10" style={{
-        backgroundImage: `linear-gradient(hsl(217 100% 63% / 0.3) 1px, transparent 1px), linear-gradient(90deg, hsl(217 100% 63% / 0.3) 1px, transparent 1px)`,
-        backgroundSize: '60px 60px'
-      }} />
+      <div
+        className="absolute inset-0 opacity-10"
+        style={{
+          backgroundImage: `linear-gradient(hsl(217 100% 63% / 0.3) 1px, transparent 1px), linear-gradient(90deg, hsl(217 100% 63% / 0.3) 1px, transparent 1px)`,
+          backgroundSize: "60px 60px",
+        }}
+      />
 
       <div className="relative z-10 container mx-auto md:px-10 px-4 pt-24">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="max-w-4xl"
-        >
+        <div className="max-w-4xl">
           <span className="inline-block px-4 py-1.5 rounded-full bg-primary/20 border border-primary/40 text-primary text-xs font-semibold tracking-wider uppercase mb-6 backdrop-blur-sm">
             Construction Intelligence
           </span>
@@ -87,39 +112,45 @@ const HeroSection = () => {
               Watch Demo
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      <Dialog
-        open={demoOpen}
-        onOpenChange={(open) => {
-          setDemoOpen(open);
-          if (!open) setDemoReady(false);
-        }}
-      >
-        <DialogContent
-          className="max-w-[98vw] w-[98vw] max-h-[95vh] h-[95vh] p-0 gap-0 border-0 bg-black overflow-hidden rounded-xl [&>button]:absolute [&>button]:right-3 [&>button]:top-3 [&>button]:z-10 [&>button]:bg-white/10 [&>button]:text-white [&>button]:hover:bg-white/20"
+      {demoOpen && (
+        <Dialog
+          open={demoOpen}
+          onOpenChange={(open) => {
+            setDemoOpen(open);
+            if (!open) setDemoReady(false);
+          }}
         >
-          <DialogTitle className="sr-only">Watch Demo Video</DialogTitle>
-          <div className="relative w-full h-full">
-            <img
-              src="/cover.png"
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover rounded-xl"
-            />
-            <iframe
-              src="https://www.youtube.com/embed/D3hHYLcnMao?autoplay=1&rel=0"
-              title="Demo Video"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              onLoad={() => setDemoReady(true)}
-              className="absolute inset-0 w-full h-full rounded-xl border-0 transition-opacity duration-500"
-              style={{ opacity: demoReady ? 1 : 0 }}
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
+          <DialogContent
+            className="max-w-[98vw] w-[98vw] max-h-[95vh] h-[95vh] p-0 gap-0 border-0 bg-black overflow-hidden rounded-xl [&>button]:absolute [&>button]:right-3 [&>button]:top-3 [&>button]:z-10 [&>button]:bg-white/10 [&>button]:text-white [&>button]:hover:bg-white/20"
+          >
+            <DialogTitle className="sr-only">Watch Demo Video</DialogTitle>
+            <div className="relative w-full h-full">
+              <img
+                src="/cover.webp"
+                alt=""
+                aria-hidden="true"
+                width={1440}
+                height={1024}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover rounded-xl"
+              />
+              <iframe
+                src="https://www.youtube.com/embed/D3hHYLcnMao?autoplay=1&rel=0"
+                title="Demo Video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                onLoad={() => setDemoReady(true)}
+                className="absolute inset-0 w-full h-full rounded-xl border-0 transition-opacity duration-500"
+                style={{ opacity: demoReady ? 1 : 0 }}
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </section>
   );
 };
